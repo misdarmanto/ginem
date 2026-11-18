@@ -83,6 +83,8 @@ interface ResolvedAgent {
   model: string
 }
 const CUSTOM_MODEL_LABEL = 'custom'
+const RAG_UNAVAILABLE_NOTICE =
+  'The knowledge base (RAG) is not running, so this reply does not use its context.'
 
 export interface ChatQueryTrace {
   toolCalls: ChatToolCallTrace[]
@@ -102,6 +104,8 @@ export interface ChatQueryResponse {
   audio?: ChatAudioPayload
   /** Present only when `captureTrace` is true. */
   trace?: ChatQueryTrace
+  /** Non-fatal problems: the reply was produced, but without part of its usual context. */
+  warnings?: string[]
 }
 
 export interface ChatQueryOptions {
@@ -157,14 +161,14 @@ export class ChatService {
     options?: ChatQueryOptions
   ): Promise<ChatQueryResponse> {
     try {
-      const { reply, trace } = await ChatService.generateReply(userMessage, options)
+      const generated = await ChatService.generateReply(userMessage, options)
 
       if (options?.withAudio !== true) {
-        return trace != null ? { reply, trace } : { reply }
+        return generated
       }
 
-      const audio = await TTSService.synthesizeSpeech(reply)
-      return trace != null ? { reply, audio, trace } : { reply, audio }
+      const audio = await TTSService.synthesizeSpeech(generated.reply)
+      return { ...generated, audio }
     } catch (serviceError) {
       if (serviceError instanceof AppError) throw serviceError
       logger.error(`[ChatService] query failed: ${String(serviceError)}`)
@@ -271,7 +275,7 @@ export class ChatService {
   private static async generateReply(
     userMessage: string,
     options?: ChatQueryOptions
-  ): Promise<{ reply: string; trace?: ChatQueryTrace }> {
+  ): Promise<ChatQueryResponse> {
     const contextStartedAt = Date.now()
     const memoryScope = ChatService.resolveMemoryScope(options)
     const history =
@@ -283,11 +287,18 @@ export class ChatService {
         : []
 
     let currentContent = userMessage
+    const warnings: string[] = []
 
-    const ragHits = await pineconeService.search(userMessage, 5)
-    if (ragHits.length > 0) {
-      const contextBlock = ragHits.map((h: RagDocument) => h.content).join('\n\n')
-      currentContent = `[Context from knowledge base]\n${contextBlock}\n\n[User question]\n${userMessage}`
+    try {
+      const ragHits = await pineconeService.search(userMessage, 5)
+      if (ragHits.length > 0) {
+        const contextBlock = ragHits.map((h: RagDocument) => h.content).join('\n\n')
+        currentContent = `[Context from knowledge base]\n${contextBlock}\n\n[User question]\n${userMessage}`
+      }
+    } catch (ragError) {
+      const reason = ragError instanceof Error ? ragError.message : String(ragError)
+      logger.warn(`[ChatService] answering without RAG context: ${reason}`)
+      warnings.push(`${RAG_UNAVAILABLE_NOTICE} ${reason}`)
     }
 
     const { agent, model } = await ChatService.resolveAgent(options)
@@ -309,14 +320,17 @@ export class ChatService {
       }
     }
 
+    const withWarnings = warnings.length > 0 ? { warnings } : {}
+
     if (options?.captureTrace !== true) {
-      return { reply }
+      return { reply, ...withWarnings }
     }
 
     const tokenUsage = ChatService.extractTokenUsage(result.messages ?? [])
 
     return {
       reply,
+      ...withWarnings,
       trace: {
         toolCalls: ChatService.extractToolCalls(result.messages ?? []),
         toolResults: ChatService.extractToolResults(result.messages ?? []),

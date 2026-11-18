@@ -136,6 +136,18 @@
       "changedSuccess": "Voice updated",
       "previewFailed": "Could not play the sample",
       "note": "Samples use a text-to-speech model and may sound slightly different from the live conversation voice."
+    },
+    "apiKeys": {
+      "title": "API Keys",
+      "subtitle": "Keys are stored encrypted on the server. They take priority over keys set in the environment.",
+      "apiKeyLabel": "API key",
+      "save": "Save",
+      "remove": "Remove",
+      "savedSuccess": "API key saved",
+      "removedSuccess": "API key removed",
+      "sourceDashboard": "Saved in dashboard",
+      "sourceEnv": "From environment",
+      "sourceNone": "Not configured"
     }
   },
   "chat": {

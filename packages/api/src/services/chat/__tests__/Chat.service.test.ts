@@ -95,6 +95,18 @@ describe('ChatService', () => {
     })
   })
 
+  it('still replies, without RAG context and with a warning, when the knowledge base fails', async () => {
+    mockedPinecone.search.mockRejectedValue(new Error('Pinecone is unreachable'))
+
+    const result = await ChatService.query('Nyalakan lampu')
+
+    expect(result.reply).toBe('Lampu sudah dinyalakan.')
+    expect(result.warnings).toEqual([expect.stringContaining('Pinecone is unreachable')])
+    expect(defaultInvoke).toHaveBeenCalledWith({
+      messages: [expect.objectContaining({ content: 'Nyalakan lampu' })]
+    })
+  })
+
   it('loads recent memory and persists the turn when scoped', async () => {
     mockedMemory.getRecent.mockResolvedValue([
       { role: 'user', content: 'Halo' },

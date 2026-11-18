@@ -14,6 +14,7 @@ export { llmSettingsService } from "./llmSettingsService";
 export {
   buildChatSocketUrl,
   parseChatSocketPayload,
+  parseChatSocketWarnings,
   parseChatSocketRequestId,
 } from "./chatSocket";
 export { agentService } from "./agentService";

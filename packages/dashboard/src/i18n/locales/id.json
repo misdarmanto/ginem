@@ -136,6 +136,18 @@
       "changedSuccess": "Suara berhasil diubah",
       "previewFailed": "Contoh suara gagal diputar",
       "note": "Contoh suara memakai model text-to-speech sehingga bisa sedikit berbeda dengan suara saat percakapan langsung."
+    },
+    "apiKeys": {
+      "title": "API Key",
+      "subtitle": "Key disimpan terenkripsi di server dan diutamakan dibanding key dari environment.",
+      "apiKeyLabel": "API key",
+      "save": "Simpan",
+      "remove": "Hapus",
+      "savedSuccess": "API key disimpan",
+      "removedSuccess": "API key dihapus",
+      "sourceDashboard": "Disimpan di dashboard",
+      "sourceEnv": "Dari environment",
+      "sourceNone": "Belum diatur"
     }
   },
   "chat": {

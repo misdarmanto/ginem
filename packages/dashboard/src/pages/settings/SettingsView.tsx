@@ -33,6 +33,7 @@ import PageHeader from "@/components/common/PageHeader";
 import BreadCrumberStyle from "@/components/common/Breadcrumb";
 import { IconMenus } from "@/assets/icons";
 import { ROUTES } from "@/routes/routes";
+import ApiKeySettingsCard from "@/features/settings/components/ApiKeySettingsCard";
 import VoiceSettingsCard from "@/features/settings/components/VoiceSettingsCard";
 
 export default function SettingsView() {
@@ -317,6 +318,10 @@ export default function SettingsView() {
               )}
             </CardContent>
           </Card>
+        </Grid>
+
+        <Grid item xs={12}>
+          <ApiKeySettingsCard />
         </Grid>
 
         <Grid item xs={12}>

@@ -38,6 +38,7 @@ export interface ChatQueueSuccessReply {
   ok: true
   reply: string
   audio?: ChatAudioPayload
+  warnings?: string[]
 }
 
 export interface ChatQueueErrorReply {

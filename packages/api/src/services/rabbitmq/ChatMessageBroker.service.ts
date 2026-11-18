@@ -67,7 +67,8 @@ async function processChatRequest(request: ChatQueueRequest): Promise<ChatQueueR
       messageId: request.messageId,
       ok: true,
       reply: result.reply,
-      ...(result.audio != null ? { audio: result.audio } : {})
+      ...(result.audio != null ? { audio: result.audio } : {}),
+      ...(result.warnings != null ? { warnings: result.warnings } : {})
     }
   } catch (error) {
     const message =
@@ -256,7 +257,8 @@ export class ChatMessageBroker {
               }
               resolve({
                 reply: reply.reply,
-                ...(reply.audio != null ? { audio: reply.audio } : {})
+                ...(reply.audio != null ? { audio: reply.audio } : {}),
+                ...(reply.warnings != null ? { warnings: reply.warnings } : {})
               })
             } catch (error) {
               reject(

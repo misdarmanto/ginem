@@ -1,4 +1,5 @@
 import dotenv from 'dotenv'
+import { llmApiKeyStore } from './llmApiKeyStore'
 dotenv.config()
 
 export const appConfigs = {
@@ -33,9 +34,15 @@ export const appConfigs = {
     jwtToken: process.env.JWT_TOKEN
   },
   llm: {
-    deepSeekApiKey: process.env.DEEPSEEK_API_KEY,
-    openAIApiKey: process.env.OPENAI_API_KEY,
-    anthropicApiKey: process.env.ANTHROPIC_API_KEY
+    get deepSeekApiKey() {
+      return llmApiKeyStore.get('deepseek') ?? process.env.DEEPSEEK_API_KEY
+    },
+    get openAIApiKey() {
+      return llmApiKeyStore.get('openai') ?? process.env.OPENAI_API_KEY
+    },
+    get anthropicApiKey() {
+      return llmApiKeyStore.get('anthropic') ?? process.env.ANTHROPIC_API_KEY
+    }
   },
   tts: {
     model: process.env.OPENAI_TTS_MODEL ?? 'tts-1-hd',
