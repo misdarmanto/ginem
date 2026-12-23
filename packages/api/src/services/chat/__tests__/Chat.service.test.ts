@@ -95,6 +95,18 @@ describe('ChatService', () => {
     })
   })
 
+  it('still replies, without RAG context and with a warning, when the knowledge base fails', async () => {
+    mockedPinecone.search.mockRejectedValue(new Error('Pinecone is unreachable'))
+
+    const result = await ChatService.query('Nyalakan lampu')
+
+    expect(result.reply).toBe('Lampu sudah dinyalakan.')
+    expect(result.warnings).toEqual([expect.stringContaining('Pinecone is unreachable')])
+    expect(defaultInvoke).toHaveBeenCalledWith({
+      messages: [expect.objectContaining({ content: 'Nyalakan lampu' })]
+    })
+  })
+
   it('loads recent memory and persists the turn when scoped', async () => {
     mockedMemory.getRecent.mockResolvedValue([
       { role: 'user', content: 'Halo' },
@@ -398,6 +410,17 @@ describe('ChatService', () => {
         ok: false,
         error: 'Device not found'
       })
+    })
+
+    it('reports an unconfirmed actuator command as not ok', () => {
+      const [result] = ChatService.extractToolResults([
+        toolMessage(
+          'set_actuator_state_by_device_name',
+          '{"success":false,"confirmation":"unconfirmed","message":"Device did not confirm."}'
+        )
+      ])
+
+      expect(result).toMatchObject({ ok: false, error: 'Device did not confirm.' })
     })
 
     it('reports a normal result as ok', () => {

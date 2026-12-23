@@ -4,7 +4,9 @@ import {
   buildChatSocketUrl,
   parseChatSocketPayload,
   parseChatSocketRequestId,
+  parseChatSocketWarnings,
 } from "@/services/chatSocket";
+import { useAppContext } from "@/context/app.context.store";
 import { agentService } from "@/services/agentService";
 
 export type ChatSocketStatus = "idle" | "connecting" | "open" | "closed" | "error";
@@ -17,6 +19,9 @@ interface UseChatSocketOptions {
 
 export function useChatSocket({ enabled = true, onMessage }: UseChatSocketOptions) {
   const { getToken } = useToken();
+  const { setAppAlert } = useAppContext();
+  const setAppAlertRef = useRef(setAppAlert);
+  setAppAlertRef.current = setAppAlert;
   const socketRef = useRef<WebSocket | null>(null);
   const onMessageRef = useRef(onMessage);
   onMessageRef.current = onMessage;
@@ -52,6 +57,15 @@ export function useChatSocket({ enabled = true, onMessage }: UseChatSocketOption
           requestId,
           Math.round(performance.now() - sentAt),
         );
+      }
+
+      const warnings = parseChatSocketWarnings(event.data);
+      if (warnings.length > 0) {
+        setAppAlertRef.current({
+          isDisplayAlert: true,
+          message: warnings.join(" "),
+          alertType: "warning",
+        });
       }
 
       const text = parseChatSocketPayload(event.data);

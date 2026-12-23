@@ -85,6 +85,14 @@ class PineconeService {
     )
   }
 
+  private static searchFailure(error: unknown): AppError {
+    const reason = error instanceof Error ? error.message : String(error)
+    return new AppError(
+      `Knowledge base search failed: ${reason}`,
+      StatusCodes.BAD_GATEWAY
+    )
+  }
+
   private static async sleep(ms: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, ms))
   }
@@ -273,9 +281,9 @@ class PineconeService {
         const isTransient = PineconeService.isTransientPineconeError(error)
         if (!isTransient || attempt === maxAttempts) {
           logger.warn(
-            `[PineconeService] search fallback (attempt=${attempt}/${maxAttempts}): ${String(error)}`
+            `[PineconeService] search failed (attempt=${attempt}/${maxAttempts}): ${String(error)}`
           )
-          return []
+          throw PineconeService.searchFailure(error)
         }
 
         // Exponential-ish backoff: 300ms, 600ms
@@ -283,8 +291,8 @@ class PineconeService {
       }
     }
 
-    logger.warn(`[PineconeService] search fallback: ${String(lastError)}`)
-    return []
+    logger.warn(`[PineconeService] search failed: ${String(lastError)}`)
+    throw PineconeService.searchFailure(lastError)
   }
 
   async deleteByContentAndSource(

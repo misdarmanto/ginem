@@ -5,6 +5,11 @@ vi.mock("@/hooks/use-token", () => ({
   useToken: () => ({ getToken: () => "token" }),
 }));
 
+const setAppAlert = vi.fn();
+vi.mock("@/context/app.context.store", () => ({
+  useAppContext: () => ({ setAppAlert }),
+}));
+
 vi.mock("@/services/agentService", () => ({
   agentService: { reportClientLatency: vi.fn() },
 }));
@@ -82,6 +87,26 @@ describe("useChatSocket command timing", () => {
     });
 
     expect(agentService.reportClientLatency).toHaveBeenCalledWith(requestId, 2345);
+  });
+
+  it("shows a warning when the backend reports the knowledge base is down", () => {
+    const { socket, onMessage } = setup();
+
+    act(() => {
+      socket.onmessage?.({
+        data: JSON.stringify({
+          type: "chat.reply",
+          data: { reply: "ok", warnings: ["RAG is not running. Pinecone is unreachable"] },
+        }),
+      });
+    });
+
+    expect(setAppAlert).toHaveBeenCalledWith({
+      isDisplayAlert: true,
+      message: "RAG is not running. Pinecone is unreachable",
+      alertType: "warning",
+    });
+    expect(onMessage).toHaveBeenCalledWith("ok");
   });
 
   it("still delivers the reply text to the caller", () => {

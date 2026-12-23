@@ -12,6 +12,7 @@ export interface ChatSocketPayload {
     reply?: string;
     message?: string;
     content?: string;
+    warnings?: string[];
   };
 }
 
@@ -44,6 +45,20 @@ export function parseChatSocketPayload(raw: string): string | null {
     return reply ? String(reply) : null;
   } catch {
     return raw;
+  }
+}
+
+/**
+ * Non-fatal problems the backend reports alongside a reply, e.g. the knowledge base (RAG)
+ * being down so the answer was produced without its context. Empty when there are none.
+ */
+export function parseChatSocketWarnings(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw) as ChatSocketPayload;
+    const warnings = parsed?.data?.warnings;
+    return Array.isArray(warnings) ? warnings.map(String) : [];
+  } catch {
+    return [];
   }
 }
 

@@ -44,6 +44,9 @@ export {
   useSelectedLLMQuery,
   useSelectLLMMutation,
   useLLMSettingsService,
+  useLLMApiKeysQuery,
+  useSaveLLMApiKeyMutation,
+  useRemoveLLMApiKeyMutation,
 } from "./useLLMSettings";
 export { useLoginMutation, useRegisterMutation } from "./useAuth";
 export {
